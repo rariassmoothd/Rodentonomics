@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<link rel="icon" href="data:,">
+<title>Rodentonomics</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #141529; }
+#stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+#unity-canvas { display: block; background: #141529; image-rendering: pixelated; image-rendering: crisp-edges; outline: none; }
+#bar { position: absolute; left: 50%; top: 50%; width: 240px; height: 12px; margin: -6px 0 0 -120px; border: 2px solid #e8c15a; }
+#fill { height: 100%; width: 0; background: #e8c15a; }
+#fs { position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); padding: 4px 10px; border: 2px solid #e8c15a; border-radius: 0; background: #141529; color: #e8c15a; font: 12px monospace; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="unity-canvas" width="1280" height="720" tabindex="-1"></canvas></div>
+<div id="bar"><div id="fill"></div></div>
+<button id="fs" type="button">Fullscreen</button>
+<script>
+var canvas = document.getElementById("unity-canvas");
+function fit() {
+  var w = window.innerWidth, h = window.innerHeight, s = Math.min(w / 16, h / 9);
+  canvas.style.width = Math.floor(s * 16) + "px";
+  canvas.style.height = Math.floor(s * 9) + "px";
+}
+window.addEventListener("resize", fit);
+fit();
+var instance = null;
+document.getElementById("fs").onclick = function () { if (instance) instance.SetFullscreen(1); };
+var script = document.createElement("script");
+script.src = "Build/WebGL_Demo.loader.js";
+script.onload = function () {
+  createUnityInstance(canvas, {
+    dataUrl: "Build/WebGL_Demo.data.unityweb",
+    frameworkUrl: "Build/WebGL_Demo.framework.js.unityweb",
+    codeUrl: "Build/WebGL_Demo.wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "Limited Input",
+    productName: "Rodentonomics",
+    productVersion: "0.1.0",
+    matchWebGLToCanvasSize: true
+  }, function (p) { document.getElementById("fill").style.width = (100 * p) + "%"; })
+  .then(function (u) { instance = u; document.getElementById("bar").remove(); canvas.focus(); })
+  .catch(function (e) { console.error(e); alert(e); });
+};
+document.body.appendChild(script);
+</script>
+</body>
+</html>
